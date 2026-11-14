@@ -1,0 +1,27 @@
+# To get started with Dependabot version updates, you'll need to specify which
+# package ecosystems to update and where the package manifests are located.
+# Please see the documentation for all configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "ecosystem: "npm"  
+    directory: "/app"" # See documentation for possible values
+    directory: "/directory: "/ectory: "/"  
+  - package-ecosystem: "pip"  
+    directory: "/"  
+    schedule:
+      interval: "weekly"  
+    open-pull-requests-limit: 5  
+  - package-ecosystem: "maven"  
+    directory: "/"  
+    schedule:
+      interval: "weekly"  
+    open-pull-requests-limit: 5" # Location of package manifests
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5  # Limit the number of open PRs Dependabot can create at once
+    allow:
+      - dependency-type: "all"  # Update both direct and indirect dependencies" # Location of package manifests
+    schedule:
+      interval: "weekly"
