@@ -4,7 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "The Next Dimension Studios"
     environment: str = "development"
-    debug: bool = True
+    debug: bool = False
+    openai_api_key: str = ""
+    openai_model: str = "gpt-6"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
