@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18"><meta name="description" content="The Next Dimension Studios: AI-assisted rap songwriting and creative production.">
+<title>The Next Dimension Studios</title>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#1b1627;--gold:#d6b778;--muted:#b8aec8;--line:#3a304a;--white:#fffaf0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#39234e 0,transparent 36%),var(--bg);color:var(--white);font:16px/1.5 system-ui, sans-serif;min-height:100vh}
+header{padding:28px max(20px,calc((100vw - 980px)/2));border-bottom:1px solid var(--line)}.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:.4rem 0}header p{color:var(--muted);margin:.5rem 0 0}
+main{max-width:980px;margin:28px auto;padding:0 18px 60px}.card{background:#1b1627ed;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 18px 55px #0003}
+h2{margin:0 0 12px;color:var(--gold)}label{display:block;margin:14px 0 6px;color:var(--muted);font-size:.9rem}
+input,select,textarea{width:100%;background:#100d18;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}textarea{min-height:150px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:0;border-radius:10px;padding:13px 18px;background:var(--gold);color:#21172a;font-weight:800;font-size:1rem;margin-top:16px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.status{color:var(--muted);font-size:.9rem}.result{white-space:pre-wrap;min-height:90px;background:#100d18;border:1px solid var(--line);border-radius:10px;padding:16px;overflow-wrap:anywhere}.hint{color:var(--muted);font-size:.86rem}.good{color:#9de2b1}.bad{color:#ffb4b4}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:17px}header{padding:24px 18px}}
+</style></head>
+<body>
+<header><div class="eyebrow">Triple Halo. Triple Flame.</div><h1>The Next Dimension</h1><p>Creative Studio · Human direction + AI collaboration</p></header>
+<main>
+<section class="card">
+<h2>Connect the AI engine</h2>
+<label for="apiBase">Backend API address</label>
+<input id="apiBase" type="url" placeholder="https://your-service.onrender.com" autocomplete="url">
+<p class="hint">The website is hosted separately from the private AI backend. Enter the backend address after deployment. Your OpenAI key belongs only in the backend host's secret settings, never here.</p>
+<div class="status" id="connection">Backend not configured in this browser.</div>
+<button class="btn" id="check">Check connection</button>
+</section>
+<section class="card">
+<h2>AI Rap Studio</h2>
+<div class="grid">
+<div><label for="mode">Creative task</label><select id="mode"><option value="lyrics">Write a song</option><option value="song_idea">Develop a song concept</option><option value="hook">Create hook options</option><option value="rewrite">Improve my draft</option><option value="flow">Map flow and cadence</option></select></div>
+<div><label for="genre">Genre</label><select id="genre"><option>Hip-hop / Rap</option><option>Conscious rap</option><option>Melodic rap</option><option>R&B / Hip-hop</option><option>Trap</option><option>Storytelling rap</option></select></div>
+<div><label for="mood">Mood</label><input id="mood" value="Powerful, witty, honest"></div>
+<div><label for="tempo">Tempo</label><select id="tempo"><option>Mid-tempo</option><option>Slow and cinematic</option><option>Up-tempo</option><option>Double-time sections</option></select></div>
+</div>
+<label for="idea">Your idea, story, or draft</label><textarea id="idea" placeholder="Tell the studio what the song is about, what emotion it should carry, and any lines or details to preserve..."></textarea>
+<button class="btn" id="generate">Create with AI</button>
+<p class="status" id="working" aria-live="polite"></p>
+</section>
+<section class="card"><h2>Studio output</h2><div class="result" id="result">Your original creative work will appear here.</div><button class="btn" id="copy">Copy output</button></section>
+<p class="hint">AI text generation only. Instrumentals, voice generation, mixing, and mastered audio require separate audio services and are not activated by this connection.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), saved=localStorage.getItem("nd_api_base")||"";
+$("apiBase").value=saved;
+function base(){return $("apiBase").value.trim().replace(/\/$/,"")}
+async function check(){const b=base();if(!b){$("connection").textContent="Enter your deployed backend address first.";return false}
+localStorage.setItem("nd_api_base",b);$("connection").textContent="Checking backend…";
+try{const r=await fetch(b+"/api/v1/creative/status");const d=await r.json();if(!r.ok)throw Error("Backend check failed");$("connection").innerHTML=d.configured?'<span class="good">Connected · OpenAI key configured · '+d.model+'</span>':'<span class="bad">Backend reachable, but its OpenAI key is not configured.</span>';return !!d.configured}catch(e){$("connection").innerHTML='<span class="bad">Could not reach backend. Check the URL and deployment status.</span>';return false}}
+$("check").addEventListener("click",check);
+$("generate").addEventListener("click",async()=>{const b=base(),idea=$("idea").value.trim();if(!b){$("working").textContent="Connect the backend first.";return}if(idea.length<3){$("working").textContent="Add a little more detail to your brief.";return}
+$("generate").disabled=true;$("working").textContent="Creating…";$("result").textContent="";
+try{const r=await fetch(b+"/api/v1/creative/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:$("mode").value,genre:$("genre").value,mood:$("mood").value,tempo:$("tempo").value,perspective:"First person",idea})});const d=await r.json();if(!r.ok)throw Error(d.detail||"Generation failed");$("result").textContent=d.text;$("working").textContent="Created with "+d.model+".";localStorage.setItem("nd_api_base",b)}catch(e){$("working").textContent=e.message}finally{$("generate").disabled=false}});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("result").textContent);$("working").textContent="Copied to clipboard."}catch{$("working").textContent="Select and copy the output manually."}});
+</script></body></html>

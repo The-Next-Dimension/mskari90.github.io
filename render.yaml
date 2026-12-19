@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: the-next-dimension-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_NAME
+        value: The Next Dimension Studios
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: OPENAI_MODEL
+        value: gpt-6
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_REQUESTS_PER_HOUR
+        value: "20"
