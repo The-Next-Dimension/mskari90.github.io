@@ -16,7 +16,7 @@ services:
       - key: DEBUG
         value: "false"
       - key: OPENAI_MODEL
-        value: gpt-6.3-astra
+        value: gpt-6
       - key: OPENAI_API_KEY
         sync: false
       - key: AI_REQUESTS_PER_HOUR
